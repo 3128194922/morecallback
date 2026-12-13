@@ -6,6 +6,7 @@
   "refmap": "morecallback.refmap.json",
   "mixins": [
     "ApothicAttributeEventsMixin",
+    "BossEntityEffectMixin",
     "LivingEntityEffectMixin"
   ],
   "injectors": {
