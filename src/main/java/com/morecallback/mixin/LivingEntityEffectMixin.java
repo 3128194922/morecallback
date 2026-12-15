@@ -2,6 +2,7 @@ package com.morecallback.mixin;
 
 import com.morecallback.CanBeAffectedOverrideLogic;
 import com.morecallback.EffectForceApplier;
+import com.morecallback.ForceEffectWhitelist;
 import com.morecallback.MobEffectImmuneLogic;
 import com.morecallback.event.CanBeAffectedEvent;
 import com.morecallback.event.MobEffectImmuneEvent;
@@ -47,8 +48,10 @@ public abstract class LivingEntityEffectMixin implements EffectForceApplier {
         boolean originalAllowed = self.canBeAffected(effectInstance);
         MobEffectImmuneEvent event = new MobEffectImmuneEvent(self, effectInstance, source, originalAllowed);
         MinecraftForge.EVENT_BUS.post(event);
+        boolean whitelisted = !event.isImmune()
+                && ForceEffectWhitelist.isAllowed(source, effectInstance.getEffect());
         MobEffectImmuneLogic.Decision decision = MobEffectImmuneLogic.resolve(
-                event.isForceApply(), event.isImmune(), originalAllowed);
+                event.isForceApply() || whitelisted, event.isImmune(), originalAllowed);
         if (decision == MobEffectImmuneLogic.Decision.FORCE_APPLY) {
             cir.setReturnValue(morecallback$forceApplyEffect(effectInstance, source));
         } else if (decision == MobEffectImmuneLogic.Decision.DENY) {

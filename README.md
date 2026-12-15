@@ -12,6 +12,8 @@ More Callback 是一个面向 Minecraft Forge 1.20.1 的战斗事件回传模组
 - 回传 Minecraft 原版跳劈事件
 - 防止 Apothic 暴击与原版跳劈在同一次攻击中重复触发
 - 可配置原版跳劈或 Apothic 暴击优先
+- 回传药水免疫、药水强制通过和冻结检查事件
+- 提供 `forceAddEffect(...)` 帮助方法和来源白名单 API
 - 未安装 Apothic Attributes 时不会强制加载其类
 
 ## 环境要求
@@ -90,6 +92,12 @@ ForgeEvents.onEvent('com.morecallback.event.CanBeAffectedEvent', event => {
     event.setForceAllowed(true)
   }
 })
+
+ForgeEvents.onEvent('com.morecallback.event.CanFreezeEvent', event => {
+  if (event.getEntityTypeId() === 'minecraft:zombie') {
+    event.setCanFreeze(false)
+  }
+})
 ```
 
 ## 事件 API
@@ -136,6 +144,58 @@ ForgeEvents.onEvent('com.morecallback.event.CanBeAffectedEvent', event => {
 可用方法：`getEntity()`、`getEffectInstance()`、`getEntityTypeId()`、`getEffectId()`、`isOriginalAllowed()`、`isForceAllowed()`、`setForceAllowed(boolean)`
 
 前三个战斗事件是通知事件，不用于取消或修改原始攻击结果；`CanBeAffectedEvent` 可以通过 `setForceAllowed(true)` 修改本次药水效果判定。
+
+### `MobEffectImmuneEvent`
+
+完整类名：`com.morecallback.event.MobEffectImmuneEvent`
+
+药水免疫检查事件，在 `LivingEntity#addEffect` 头部触发。可用方法：
+
+- `getEntity()`、`getEffectInstance()`、`getEntityTypeId()`、`getEffectId()`
+- `getSource()`、`getSourceId()`：强制药水来源，可能为 `null`
+- `isOriginalAllowed()`、`isImmune()`、`setImmune(boolean)`
+- `isForceApply()`、`setForceApply(boolean)`
+
+### `CanFreezeEvent`
+
+完整类名：`com.morecallback.event.CanFreezeEvent`
+
+冻结检查事件，在 `LivingEntity#canFreeze()` 返回时触发。可用方法：
+
+- `getEntity()`、`getEntityTypeId()`
+- `getOriginalCanFreeze()`：原版/其他模组计算出的结果
+- `isCanFreeze()`、`setCanFreeze(boolean)`
+- `isModified()`
+
+### 强制药水帮助方法
+
+完整类名：`com.morecallback.EffectForceHelper`
+
+```js
+const EffectForceHelper = Java.loadClass('com.morecallback.EffectForceHelper')
+EffectForceHelper.forceAddEffect(target, 'minecraft:poison', 200, 0, source)
+```
+
+可用重载：
+
+- `forceAddEffect(target, effectId, duration, amplifier, source)`
+- `forceAddEffect(target, effectId, duration, amplifier)`
+- `forceAddEffect(target, MobEffect, duration, amplifier, source)`
+- `forceAddEffect(target, MobEffectInstance, source)`
+
+该方法会直接写入 `LivingEntity` 的效果表，不经过 `canBeAffected`，用于确实需要强制附加的场景。
+
+### 强制药水来源白名单
+
+完整类名：`com.morecallback.ForceEffectWhitelist`
+
+```js
+const ForceEffectWhitelist = Java.loadClass('com.morecallback.ForceEffectWhitelist')
+ForceEffectWhitelist.allowEffectFrom('minecraft:zombie', 'rainbow:radiation')
+ForceEffectWhitelist.allowEffect('minecraft:poison')
+```
+
+白名单命中后，`MobEffectImmuneEvent` 路径会强制应用药水；事件显式 `setImmune(true)` 时仍以免疫为准。可用 `clear()` 在脚本重载时清理。
 
 ## 开发构建
 

@@ -1,6 +1,7 @@
 package com.morecallback.mixin;
 
 import com.morecallback.EffectForceApplier;
+import com.morecallback.ForceEffectWhitelist;
 import com.morecallback.MobEffectHighPriorityLogic;
 import com.morecallback.event.MobEffectHighPriorityEvent;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -60,7 +61,9 @@ public abstract class BossEntityEffectMixin {
         LivingEntity self = (LivingEntity) (Object) this;
         MobEffectHighPriorityEvent event = new MobEffectHighPriorityEvent(self, effectInstance, source);
         MinecraftForge.EVENT_BUS.post(event);
-        if (MobEffectHighPriorityLogic.resolve(event.isForceApply())
+        boolean forceApply = event.isForceApply()
+                || ForceEffectWhitelist.isAllowed(source, effectInstance.getEffect());
+        if (MobEffectHighPriorityLogic.resolve(forceApply)
                 == MobEffectHighPriorityLogic.Decision.FORCE_APPLY) {
             ((EffectForceApplier) self).morecallback$forceApplyEffect(effectInstance, source);
             return true;

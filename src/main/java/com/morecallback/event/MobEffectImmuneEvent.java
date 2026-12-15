@@ -65,4 +65,9 @@ public class MobEffectImmuneEvent extends Event {
     public String getEffectId() {
         return BuiltInRegistries.MOB_EFFECT.getKey(effectInstance.getEffect()).toString();
     }
+
+    @Nullable
+    public String getSourceId() {
+        return source == null ? null : BuiltInRegistries.ENTITY_TYPE.getKey(source.getType()).toString();
+    }
 }
