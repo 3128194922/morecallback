@@ -19,6 +19,9 @@ public final class EffectForceHelper {
 
     public static boolean forceAddEffect(LivingEntity target, MobEffectInstance effectInstance,
                                          @Nullable Entity source) {
+        if (target == null || effectInstance == null) {
+            return false;
+        }
         if (target instanceof EffectForceApplier applier) {
             return applier.morecallback$forceApplyEffect(effectInstance, source);
         }
@@ -27,6 +30,9 @@ public final class EffectForceHelper {
 
     public static boolean forceAddEffect(LivingEntity target, MobEffect effect, int duration, int amplifier,
                                          @Nullable Entity source) {
+        if (effect == null) {
+            return false;
+        }
         return forceAddEffect(target, new MobEffectInstance(effect, duration, amplifier), source);
     }
 
@@ -36,6 +42,9 @@ public final class EffectForceHelper {
 
     public static boolean forceAddEffect(LivingEntity target, String effectId, int duration, int amplifier,
                                          @Nullable Entity source) {
+        if (effectId == null) {
+            return false;
+        }
         ResourceLocation id = ResourceLocation.tryParse(effectId);
         if (id == null) {
             return false;

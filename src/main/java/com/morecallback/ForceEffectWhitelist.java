@@ -28,6 +28,9 @@ public final class ForceEffectWhitelist {
     }
 
     public static boolean allowEffect(MobEffect effect) {
+        if (effect == null) {
+            return false;
+        }
         ResourceLocation id = ForgeRegistries.MOB_EFFECTS.getKey(effect);
         return id != null && ALL_EFFECTS.add(id);
     }
@@ -56,6 +59,9 @@ public final class ForceEffectWhitelist {
     }
 
     public static boolean isAllowed(@Nullable Entity source, MobEffect effect) {
+        if (effect == null) {
+            return false;
+        }
         ResourceLocation effectId = ForgeRegistries.MOB_EFFECTS.getKey(effect);
         if (effectId == null) {
             return false;
@@ -71,6 +77,9 @@ public final class ForceEffectWhitelist {
     }
 
     public static boolean isAllowed(@Nullable Entity source, String effectId) {
+        if (effectId == null) {
+            return false;
+        }
         ResourceLocation id = ResourceLocation.tryParse(effectId);
         if (id == null) {
             return false;
