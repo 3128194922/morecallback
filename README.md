@@ -13,6 +13,7 @@ More Callback 是一个面向 Minecraft Forge 1.20.1 的战斗事件回传模组
 - 防止 Apothic 暴击与原版跳劈在同一次攻击中重复触发
 - 可配置原版跳劈或 Apothic 暴击优先
 - 回传药水免疫、药水强制通过和冻结检查事件
+- 回传玩家物品栏焦点（快捷栏选中槽位）切换事件，并提供切换前后的物品 `ItemStack`
 - 提供 `forceAddEffect(...)` 帮助方法和来源白名单 API
 - 未安装 Apothic Attributes 时不会强制加载其类
 
@@ -98,6 +99,13 @@ ForgeEvents.onEvent('com.morecallback.event.CanFreezeEvent', event => {
     event.setCanFreeze(false)
   }
 })
+
+ForgeEvents.onEvent('com.morecallback.event.PlayerSelectedSlotChangeEvent', event => {
+  const player = event.getPlayer()
+  const previousItem = event.getPreviousItemStack()
+  const currentItem = event.getCurrentItemStack()
+  console.log(`${player.getName().getString()} 切换物品：${previousItem.getId()} -> ${currentItem.getId()}`)
+})
 ```
 
 ## 事件 API
@@ -166,6 +174,19 @@ ForgeEvents.onEvent('com.morecallback.event.CanFreezeEvent', event => {
 - `getOriginalCanFreeze()`：原版/其他模组计算出的结果
 - `isCanFreeze()`、`setCanFreeze(boolean)`
 - `isModified()`
+
+### `PlayerSelectedSlotChangeEvent`
+
+完整类名：`com.morecallback.event.PlayerSelectedSlotChangeEvent`
+
+玩家快捷栏焦点槽位切换时在服务端触发，包括数字键/滚轮切换和中键选取物品。仅当选中槽位实际发生变化时触发。
+
+- `getPlayer()`：切换槽位的玩家（`Player`）
+- `getPreviousSlot()`、`getCurrentSlot()`：切换前、后的快捷栏槽位编号（`0`–`8`）
+- `getPreviousItemStack()`：切换前槽位中的物品（`ItemStack`）
+- `getCurrentItemStack()`：切换后槽位中的物品（`ItemStack`）
+
+该事件为通知事件，不取消原始切换行为。
 
 ### 强制药水帮助方法
 
